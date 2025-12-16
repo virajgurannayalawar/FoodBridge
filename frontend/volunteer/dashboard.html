@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Volunteer Dashboard - FoodBridge</title>
+  <link rel="stylesheet" href="../assets/css/main.css">
+  <script src="https://cdn.socket.io/4.6.0/socket.io.min.js"></script>
+  <style>
+    .welcome-section {
+      background: linear-gradient(135deg, var(--primary-blue) 0%, var(--primary-blue-dark) 100%);
+      color: white;
+      padding: 3rem 2rem;
+      border-radius: var(--radius-xl);
+      text-align: center;
+      margin-bottom: 2rem;
+    } 
+    
+    .welcome-section h1 {
+      color: white;
+      font-size: 2rem;
+      margin-bottom: 0.5rem;
+    }
+    
+    .request-card {
+      background: white;
+      border-radius: var(--radius-lg);
+      padding: 1.5rem;
+      box-shadow: var(--shadow-md);
+      margin-bottom: 1.5rem;
+      border-left: 4px solid var(--primary-blue);
+      transition: all var(--transition-base);
+    }
+    
+    .request-card:hover {
+      transform: translateY(-3px);
+      box-shadow: var(--shadow-xl);
+    }
+    
+    .request-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1rem;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+    
+    .badge-new {
+      background: var(--success);
+      color: white;
+      padding: 0.5rem 1rem;
+      border-radius: var(--radius-full);
+      font-weight: 600;
+      font-size: 0.85rem;
+      animation: pulse 2s ease-in-out infinite;
+    }
+    
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.7; }
+    }
+    
+    .location-info {
+      background: var(--gray-50);
+      padding: 1rem;
+      border-radius: var(--radius-md);
+      margin: 1rem 0;
+    }
+    
+    .empty-state {
+      text-align: center;
+      padding: 4rem 2rem;
+      color: var(--gray-600);
+    }
+    
+    @media (max-width: 768px) {
+      .welcome-section {
+        padding: 2rem 1rem;
+      }
+      
+      .welcome-section h1 {
+        font-size: 1.5rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <nav class="navbar">
+    <div class="container navbar-content">
+      <a href="../index.html" class="navbar-brand">🍽️ FoodBridge</a>
+      <ul class="navbar-links">
+        <li><a href="dashboard.html">Dashboard</a></li>
+        <li><a href="../help.html" target="_blank">Help</a></li>
+        <li><a href="#" id="logoutBtn">Logout</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <div class="container" style="padding: 2rem 1rem;">
+    <div class="welcome-section">
+      <h1>Welcome, <span id="volunteerName">Volunteer</span>! 👋</h1>
+      <p>Available service requests near you</p>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <h2 class="card-title">📋 Available Requests</h2>
+        <p>Click "Accept" to start transporting food</p>
+      </div>
+
+      <div class="card-body">
+        <div id="loadingSpinner" class="spinner"></div>
+        <div id="requestsContainer"></div> 
+         
+      </div>
+    </div>
+  </div>
+
+  <script src="../js/config.js"></script>
+  <script src="https://cdn.socket.io/4.6.0/socket.io.min.js"></script>
+  <script type="module" src="../js/pages/volunteerDashboard.js"></script>
+</body>
+</html>

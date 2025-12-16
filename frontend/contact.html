@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Contact Us - FoodBridge</title>
+  <link rel="stylesheet" href="assets/css/main.css">
+  <style>
+    .hero-section {
+      background: linear-gradient(135deg, #2563eb 0%, #1e40af 100%);
+      color: white;
+      padding: 4rem 2rem;
+      text-align: center;
+      margin-bottom: 3rem;
+    }
+
+    .hero-section h1 {
+      color: white;
+      font-size: 3rem;
+      margin-bottom: 1rem;
+    }
+
+    .contact-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 2rem;
+      margin-bottom: 3rem;
+    }
+
+    .contact-card {
+      background: white;
+      padding: 2rem;
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-md);
+      text-align: center;
+      transition: all var(--transition-base);
+    }
+
+    .contact-card:hover {
+      transform: translateY(-5px);
+      box-shadow: var(--shadow-xl);
+    }
+
+    .contact-icon {
+      font-size: 3rem;
+      margin-bottom: 1rem;
+    }
+
+    .contact-card h3 {
+      color: var(--primary-blue);
+      margin-bottom: 1rem;
+    }
+
+    .contact-card p {
+      color: var(--gray-600);
+      margin-bottom: 0.5rem;
+    }
+
+    .contact-card a {
+      color: var(--primary-blue);
+      text-decoration: none;
+      font-weight: 600;
+    }
+
+    .contact-card a:hover {
+      text-decoration: underline;
+    }
+
+    .faq-section {
+      margin-top: 3rem;
+    }
+
+    .faq-item {
+      background: white;
+      padding: 1.5rem;
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 1rem;
+    }
+
+    .faq-question {
+      font-weight: 700;
+      color: var(--primary-blue);
+      margin-bottom: 0.5rem;
+      font-size: 1.1rem;
+    }
+
+    .faq-answer {
+      color: var(--gray-700);
+      line-height: 1.6;
+    }
+
+    @media (max-width: 768px) {
+      .hero-section h1 {
+        font-size: 2rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <nav class="navbar">
+    <div class="container navbar-content">
+      <a href="index.html" class="navbar-brand">🍽️ FoodBridge</a>
+      <ul class="navbar-links">
+        <li><a href="index.html">Home</a></li>
+        <li><a href="about.html">About</a></li>
+        <li><a href="contact.html" class="active">Contact</a></li>
+        <li><a href="help.html">Help</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <!-- Hero Section -->
+  <div class="hero-section">
+    <h1>Get In Touch</h1>
+    <p style="font-size: 1.25rem; color: rgba(255, 255, 255, 0.9); max-width: 600px; margin: 0 auto;">
+      Have questions? We're here to help! Reach out to us through any of these channels.
+    </p>
+  </div>
+
+  <div class="container">
+    <!-- Contact Methods -->
+    <div class="contact-grid">
+      <div class="contact-card">
+        <div class="contact-icon">📧</div>
+        <h3>Email Us</h3>
+        <p>For general inquiries</p>
+        <a href="mailto:support@foodbridge.org">support@foodbridge.org</a>
+        <p style="margin-top: 1rem;">We respond within 24 hours</p>
+      </div>
+
+      <div class="contact-card">
+        <div class="contact-icon">📱</div>
+        <h3>Call Us</h3>
+        <p>For urgent matters</p>
+        <a href="tel:+919845497179">+91 98454 97179</a>
+        <p style="margin-top: 1rem;">Mon-Sat: 9 AM - 6 PM IST</p>
+      </div>
+
+      <div class="contact-card">
+        <div class="contact-icon">💬</div>
+        <h3>Live Chat</h3>
+        <p>Instant support</p>
+        <a href="help.html">Visit Help Center</a>
+        <p style="margin-top: 1rem;">Available 24/7</p>
+      </div>
+    </div>
+
+    <!-- Contact Form -->
+    <div class="card">
+      <div class="card-header">
+        <h2 class="card-title">Send Us a Message</h2>
+        <p>Fill out the form below and we'll get back to you soon</p>
+      </div>
+      <div class="card-body">
+        <div id="successAlert" class="alert alert-success" style="display: none;">
+          Thank you! Your message has been sent successfully.
+        </div>
+        <div id="errorAlert" class="alert alert-error" style="display: none;"></div>
+
+        <form id="contactForm">
+          <div class="form-group">
+            <label class="form-label" for="name">Full Name *</label>
+            <input type="text" id="name" class="form-input" required placeholder="John Doe">
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="email">Email Address *</label>
+            <input type="email" id="email" class="form-input" required placeholder="john@example.com">
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="phone">Phone Number</label>
+            <input type="tel" id="phone" class="form-input" placeholder="+91 98765 43210">
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="subject">Subject *</label>
+            <select id="subject" class="form-select" required>
+              <option value="">Select a subject</option>
+              <option value="general">General Inquiry</option>
+              <option value="donor">Donor Support</option>
+              <option value="ngo">NGO Partnership</option>
+              <option value="volunteer">Volunteer Question</option>
+              <option value="technical">Technical Issue</option>
+              <option value="feedback">Feedback</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="message">Message *</label>
+            <textarea id="message" class="form-textarea" required placeholder="Tell us how we can help..."></textarea>
+          </div>
+
+          <button type="submit" class="btn btn-primary btn-block btn-lg" id="submitBtn">
+            Send Message
+          </button>
+        </form>
+      </div>
+    </div>
+
+    <!-- FAQ Section -->
+    <div class="faq-section">
+      <h2 style="text-align: center; color: var(--gray-900); margin-bottom: 2rem;">
+        Frequently Asked Questions
+      </h2>
+
+      <div class="faq-item">
+        <div class="faq-question">How do I donate food?</div>
+        <div class="faq-answer">
+          Simply sign up as a donor, log in, and click "Donate Food". Enter details about your food items, 
+          and our system will match you with nearby NGOs. A volunteer will be assigned to pick up the food.
+        </div>
+      </div>
+
+      <div class="faq-item">
+        <div class="faq-question">Is there any cost to use FoodBridge?</div>
+        <div class="faq-answer">
+          No! FoodBridge is completely free for donors, NGOs, and volunteers. Our mission is to reduce 
+          food waste and fight hunger, not to make profits.
+        </div>
+      </div>
+
+      <div class="faq-item">
+        <div class="faq-question">What types of food can be donated?</div>
+        <div class="faq-answer">
+          You can donate surplus cooked food, packaged food, fresh produce, and baked goods. The food 
+          should be safe for consumption and not expired. Please provide accurate expiry information.
+        </div>
+      </div>
+
+      <div class="faq-item">
+        <div class="faq-question">How do I become a volunteer?</div>
+        <div class="faq-answer">
+          Sign up as a volunteer on our platform. You'll need a vehicle to transport food. Once registered, 
+          you'll receive notifications about nearby food pickup requests that you can accept.
+        </div>
+      </div>
+
+      <div class="faq-item">
+        <div class="faq-question">Can my NGO partner with FoodBridge?</div>
+        <div class="faq-answer">
+          Absolutely! We welcome all registered NGOs working to serve communities in need. Sign up as 
+          an NGO, and you'll be able to accept food donations in your area.
+        </div>
+      </div>
+
+      <div class="faq-item">
+        <div class="faq-question">How is food safety ensured?</div>
+        <div class="faq-answer">
+          Donors are required to provide accurate information about food expiry and storage. Volunteers 
+          are trained to handle food safely during transport. NGOs inspect food before distribution.
+        </div>
+      </div>
+    </div>
+
+    <!-- Office Location -->
+    <div style="margin: 3rem 0; text-align: center; padding: 3rem 2rem; background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%); border-radius: var(--radius-xl);">
+      <h2 style="color: var(--primary-blue); margin-bottom: 1rem;">📍 Our Office</h2>
+      <p style="color: var(--gray-700); font-size: 1.1rem; margin-bottom: 0.5rem;">
+        FoodBridge Headquarters
+      </p>
+      <p style="color: var(--gray-600);">
+        Bangalore, Karnataka, India<br>
+        Open Mon-Sat: 9 AM - 6 PM IST
+      </p>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer style="background: var(--gray-900); color: white; padding: 2rem 0; margin-top: 4rem; text-align: center;">
+    <div class="container">
+      <p>&copy; 2025 FoodBridge. All rights reserved.</p>
+      <p style="margin-top: 0.5rem; color: var(--gray-400);">
+        <a href="about.html" style="color: var(--gray-400); text-decoration: none;">About</a> | 
+        <a href="contact.html" style="color: var(--gray-400); text-decoration: none;">Contact</a> | 
+        <a href="help.html" style="color: var(--gray-400); text-decoration: none;">Help</a>
+      </p>
+    </div>
+  </footer>
+
+  <script>
+    document.getElementById('contactForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+
+      const submitBtn = document.getElementById('submitBtn');
+      const successAlert = document.getElementById('successAlert');
+      const errorAlert = document.getElementById('errorAlert');
+
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Sending...';
+      successAlert.style.display = 'none';
+      errorAlert.style.display = 'none';
+
+      try {
+        // Simulate form submission (replace with actual API call if needed)
+        await new Promise(resolve => setTimeout(resolve, 1500));
+
+        // Show success message
+        successAlert.style.display = 'block';
+        document.getElementById('contactForm').reset();
+
+        // Scroll to success message
+        successAlert.scrollIntoView({ behavior: 'smooth', block: 'center' });
+
+      } catch (error) {
+        errorAlert.textContent = 'Failed to send message. Please try again or email us directly.';
+        errorAlert.style.display = 'block';
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'Send Message';
+      }
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Donation Submitted - FoodBridge</title>
+  <link rel="stylesheet" href="../assets/css/main.css">
+  <script src="https://cdn.socket.io/4.6.0/socket.io.min.js"></script>
+  <style>
+    .status-animation {
+      text-align: center;
+      padding: 3rem 2rem;
+      background: linear-gradient(135deg, var(--primary-blue) 0%, var(--primary-blue-dark) 100%);
+      color: white;
+      border-radius: var(--radius-xl);
+      margin-bottom: 2rem;
+    }
+    
+    .status-animation h1 {
+      color: white;
+      margin-bottom: 1rem;
+      font-size: 2rem;
+    }
+    
+    .status-animation p {
+      color: rgba(255, 255, 255, 0.9);
+      font-size: 1.1rem;
+    }
+    
+    .spinner-large {
+      border: 6px solid rgba(255, 255, 255, 0.3);
+      border-top: 6px solid white;
+      border-radius: 50%;
+      width: 60px;
+      height: 60px;
+      animation: spin 1s linear infinite;
+      margin: 2rem auto;
+    }
+    
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+    
+    .success-icon {
+      font-size: 4rem;
+      margin: 1rem 0;
+      animation: bounce 0.5s ease-in-out;
+    }
+    
+    @keyframes bounce {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-20px); }
+    }
+    
+    .status-card {
+      background: white;
+      padding: 1.5rem;
+      border-radius: var(--radius-lg);
+      margin-bottom: 1rem;
+      box-shadow: var(--shadow-md);
+      opacity: 0.5;
+      transition: all var(--transition-base);
+    }
+    
+    .status-card.active {
+      opacity: 1;
+      border-left: 4px solid var(--primary-blue);
+    }
+    
+    .status-card.completed {
+      opacity: 1;
+      border-left: 4px solid var(--success);
+      background: #f0fdf4;
+    }
+    
+    .status-card h3 {
+      margin: 0 0 0.5rem 0;
+      color: var(--gray-900);
+    }
+    
+    .status-card p {
+      margin: 0;
+      color: var(--gray-600);
+      font-size: 0.9rem;
+    }
+    
+    @media (max-width: 768px) {
+      .status-animation {
+        padding: 2rem 1rem;
+      }
+      
+      .status-animation h1 {
+        font-size: 1.5rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <nav class="navbar">
+    <div class="container navbar-content">
+      <a href="../index.html" class="navbar-brand">🍽️ FoodBridge</a>
+      <ul class="navbar-links">
+        <li><a href="donate.html">Donate</a></li>
+        <li><a href="../help.html" target="_blank">Help</a></li>
+        <li><a href="#" id="logoutBtn">Logout</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <div class="container" style="padding: 2rem 1rem;">
+    <div class="status-animation" id="statusHeader">
+      <div id="loadingState">
+        <h1>🎉 Thank You for Donating!</h1>
+        <p id="statusMessage">Waiting for NGO and volunteer response...</p>
+        <div class="spinner-large"></div>
+      </div>
+      
+      <div id="successState" style="display: none;">
+        <div class="success-icon">✅</div>
+        <h1>NGO and Volunteer Found!</h1>
+        <p>Your donation is being processed</p>
+      </div>
+    </div>
+
+    <!-- Status Timeline -->
+    <div class="card">
+      <div class="card-header">
+        <h2 class="card-title">📋 Donation Status</h2>
+      </div>
+      <div class="card-body">
+        <div class="status-card active" id="step1">
+          <h3>✅ Donation Submitted</h3>
+          <p>Your food donation has been registered</p>
+        </div>
+        
+        <div class="status-card" id="step2">
+          <h3>🏢 Waiting for NGO</h3>
+          <p>Finding nearby NGOs...</p>
+        </div>
+        
+        <div class="status-card" id="step3">
+          <h3>🚗 Waiting for Volunteer</h3>
+          <p>Searching for available volunteers...</p>
+        </div>
+        
+        <div class="status-card" id="step4">
+          <h3>📦 Ready for Pickup</h3>
+          <p>Volunteer will arrive soon</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="text-center mt-3">
+      <a href="donor_status.html" class="btn btn-primary btn-lg">
+        Check Detailed Status →
+      </a>
+    </div>
+  </div>
+
+   <script src="../js/config.js"></script>
+  <script type="module">
+    import { getUser, logout } from '../js/utils.js';
+    
+    const donationId = localStorage.getItem('currentDonationId');
+    const user = getUser();
+    let socket;
+
+    if (!donationId || !user.id) {
+      window.location.href = 'donate.html';
+    }
+
+    // Initialize WebSocket connection
+    function initSocket() {
+      socket = io(WS_URL);
+
+      socket.on('connect', () => {
+        console.log('✅ WebSocket connected');
+        socket.emit('join', user.id); // Join user's room
+      });
+
+      // Listen for NGO assignment
+      socket.on('donation:ngo_assigned', (data) => {
+        console.log('NGO assigned:', data);
+        document.getElementById('step1').classList.add('completed');
+        document.getElementById('step2').classList.add('completed');
+        document.getElementById('step3').classList.add('active');
+        
+        document.getElementById('statusMessage').textContent = 'NGO confirmed! Searching for volunteer...';
+      });
+
+      // Listen for volunteer assignment
+      socket.on('donation:volunteer_assigned', (data) => {
+        console.log('Volunteer assigned:', data);
+        document.getElementById('step3').classList.add('completed');
+        document.getElementById('step4').classList.add('active');
+        
+        // Show success state
+        document.getElementById('loadingState').style.display = 'none';
+        document.getElementById('successState').style.display = 'block';
+        
+        setTimeout(() => {
+          document.getElementById('statusHeader').style.background = 'linear-gradient(135deg, #10b981 0%, #059669 100%)';
+        }, 500);
+      });
+
+      socket.on('disconnect', () => {
+        console.log('WebSocket disconnected');
+      });
+    }
+
+    // Initialize
+    initSocket();
+
+    // Logout
+    document.getElementById('logoutBtn').addEventListener('click', (e) => {
+      e.preventDefault();
+      if (confirm('Logout?')) {
+        if (socket) socket.disconnect();
+        localStorage.clear();
+        window.location.href = '../index.html';
+      }
+    });
+
+    // Auto-redirect after 10 seconds if volunteer found
+    socket.on('donation:volunteer_assigned', () => {
+      setTimeout(() => {
+        window.location.href = 'donor_status.html';
+      }, 3000);
+    });
+  </script>
+</body>
+</html>

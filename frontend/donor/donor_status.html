@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Donation Status - FoodBridge</title>
+  <link rel="stylesheet" href="../assets/css/main.css">
+  <script src="https://cdn.socket.io/4.6.0/socket.io.min.js"></script>
+  <style>
+    .progress-tracker {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin: 2rem 0;
+      position: relative;
+      padding: 0 1rem;
+    }
+    
+    .progress-tracker::before {
+      content: '';
+      position: absolute;
+      top: 25px;
+      left: 0;
+      right: 0;
+      height: 4px;
+      background: var(--gray-200);
+      z-index: -1;
+    }
+    
+    .progress-step {
+      text-align: center;
+      flex: 1;
+      position: relative;
+    }
+    
+    .progress-step-circle {
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      background: var(--gray-200);
+      color: var(--gray-600);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 0.5rem;
+      font-size: 1.5rem;
+      transition: all var(--transition-base);
+    }
+    
+    .progress-step.active .progress-step-circle {
+      background: var(--primary-blue);
+      color: white;
+      box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.2);
+    }
+    
+    .progress-step.completed .progress-step-circle {
+      background: var(--success);
+      color: white;
+    }
+    
+    .progress-step-label {
+      font-size: 0.85rem;
+      color: var(--gray-600);
+      font-weight: 600;
+    }
+    
+    .contact-card {
+      background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%);
+      border: 2px solid var(--primary-blue);
+      padding: 1.5rem;
+      border-radius: var(--radius-lg);
+      margin-bottom: 1rem;
+    }
+    
+    .contact-card h3 {
+      color: var(--primary-blue);
+      margin: 0 0 1rem 0;
+    }
+    
+    .contact-info {
+      display: grid;
+      gap: 0.5rem;
+    }
+    
+    .contact-info p {
+      margin: 0;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    
+    .delivery-complete {
+      background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+      color: white;
+      padding: 3rem 2rem;
+      border-radius: var(--radius-xl);
+      text-align: center;
+      margin-top: 2rem;
+      animation: fadeIn 0.5s ease-in;
+    }
+    
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    
+    .delivery-complete h2 {
+      color: white;
+      font-size: 2rem;
+      margin-bottom: 1rem;
+    }
+    
+    .delivery-complete p {
+      color: rgba(255, 255, 255, 0.9);
+      font-size: 1.1rem;
+    }
+    
+    @media (max-width: 768px) {
+      .progress-tracker {
+        flex-direction: column;
+        gap: 2rem;
+      }
+      
+      .progress-tracker::before {
+        display: none;
+      }
+      
+      .progress-step-circle {
+        width: 60px;
+        height: 60px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <nav class="navbar">
+    <div class="container navbar-content">
+      <a href="../index.html" class="navbar-brand">🍽️ FoodBridge</a>
+      <ul class="navbar-links">
+        <li><a href="donate.html">Donate</a></li>
+        <li><a href="../help.html" target="_blank">Help</a></li>
+        <li><a href="#" id="logoutBtn">Logout</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <div class="container" style="padding: 2rem 1rem;">
+    <div class="card">
+      <div class="card-header">
+        <h2 class="card-title">📦 Donation Tracking</h2>
+        <p>Real-time status of your donation</p>
+      </div>
+
+      <div class="card-body">
+        <!-- Progress Tracker -->
+        <div class="progress-tracker">
+          <div class="progress-step completed" id="progressSubmitted">
+            <div class="progress-step-circle">✓</div>
+            <div class="progress-step-label">Submitted</div>
+          </div>
+          <div class="progress-step" id="progressNGO">
+            <div class="progress-step-circle">🏢</div>
+            <div class="progress-step-label">NGO Assigned</div>
+          </div>
+          <div class="progress-step" id="progressVolunteer">
+            <div class="progress-step-circle">🚗</div>
+            <div class="progress-step-label">Volunteer</div>
+          </div>
+          <div class="progress-step" id="progressPickup">
+            <div class="progress-step-circle">📦</div>
+            <div class="progress-step-label">Picked Up</div>
+          </div>
+          <div class="progress-step" id="progressDelivered">
+            <div class="progress-step-circle">✅</div>
+            <div class="progress-step-label">Delivered</div>
+          </div>
+        </div>
+
+        <!-- NGO Details -->
+        <div id="ngoCard" style="display: none;">
+          <div class="contact-card">
+            <h3>🏢 NGO Details</h3>
+            <div class="contact-info">
+              <p><strong>Name:</strong> <span id="ngoName">-</span></p>
+              <p><strong>Manager:</strong> <span id="ngoManager">-</span></p>
+              <p><strong>📞 Phone:</strong> <span id="ngoPhone">-</span></p>
+              <p><strong>📧 Email:</strong> <span id="ngoEmail">-</span></p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Volunteer Details -->
+        <div id="volunteerCard" style="display: none;">
+          <div class="contact-card">
+            <h3>🚗 Volunteer Details</h3>
+            <div class="contact-info">
+              <p><strong>Name:</strong> <span id="volunteerName">-</span></p>
+              <p><strong>📞 Phone:</strong> <span id="volunteerPhone">-</span></p>
+              <p><strong>📧 Email:</strong> <span id="volunteerEmail">-</span></p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Delivery Complete -->
+        <div id="deliveryComplete" style="display: none;">
+          <div class="delivery-complete">
+            <h2>🎉 Food Successfully Delivered!</h2>
+            <p>Thank you for your contribution to reducing food waste and helping those in need.</p>
+            <div style="margin-top: 2rem; display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap;">
+              <a href="donate.html" class="btn btn-secondary btn-lg">Donate Again</a>
+              <a href="#" id="logoutBtnComplete" class="btn btn-secondary btn-lg">Logout</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div> 
+
+   
+  <script src="../js/config.js"></script> <script src="https://cdn.socket.io/4.6.0/socket.io.min.js"></script>
+<script type="module" src="../js/pages/donorStatus.js"></script>
+</body>
+</html>

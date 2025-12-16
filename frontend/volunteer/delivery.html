@@ -1,0 +1,210 @@
+ <!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Delivery in Progress - FoodBridge</title>
+  <link rel="stylesheet" href="../assets/css/main.css">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://cdn.socket.io/4.6.0/socket.io.min.js"></script>
+  <style>
+    #map {
+      height: 400px;
+      border-radius: var(--radius-lg);
+      margin: 2rem 0;
+      box-shadow: var(--shadow-md);
+    }
+
+    .progress-tracker {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin: 2rem 0;
+      position: relative;
+      padding: 0 1rem;
+    }
+
+    .progress-tracker::before {
+      content: '';
+      position: absolute;
+      top: 25px;
+      left: 0;
+      right: 0;
+      height: 4px;
+      background: var(--gray-200);
+      z-index: -1;
+    }
+
+    .progress-step {
+      text-align: center;
+      flex: 1;
+      position: relative;
+    }
+
+    .progress-step-circle {
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      background: var(--gray-200);
+      color: var(--gray-600);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 0.5rem;
+      font-size: 1.5rem;
+      transition: all var(--transition-base);
+    }
+
+    .progress-step.active .progress-step-circle {
+      background: var(--primary-blue);
+      color: white;
+      box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.2);
+    }
+
+    .progress-step.completed .progress-step-circle {
+      background: var(--success);
+      color: white;
+    }
+
+    .progress-step-label {
+      font-size: 0.85rem;
+      color: var(--gray-600);
+      font-weight: 600;
+    }
+
+    .contact-card {
+      background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%);
+      border: 2px solid var(--primary-blue);
+      padding: 1.5rem;
+      border-radius: var(--radius-lg);
+      margin-bottom: 1rem;
+    }
+
+    .contact-card h3 {
+      color: var(--primary-blue);
+      margin: 0 0 1rem 0;
+    }
+
+    .delivery-complete {
+      background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+      color: white;
+      padding: 3rem 2rem;
+      border-radius: var(--radius-xl);
+      text-align: center;
+      margin-top: 2rem;
+      animation: fadeIn 0.5s ease-in;
+    }
+
+    .delivery-complete h2 {
+      color: white;
+      font-size: 2rem;
+      margin-bottom: 1rem;
+    }
+
+    .delivery-complete p {
+      color: rgba(255, 255, 255, 0.9);
+      font-size: 1.1rem;
+      margin-bottom: 2rem;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @media (max-width: 768px) {
+      .progress-tracker {
+        flex-direction: column;
+        gap: 2rem;
+      }
+
+      .progress-tracker::before {
+        display: none;
+      }
+
+      #map {
+        height: 300px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <nav class="navbar">
+    <div class="container navbar-content">
+      <a href="../index.html" class="navbar-brand">🍽️ FoodBridge</a>
+      <ul class="navbar-links">
+        <li><a href="dashboard.html">Dashboard</a></li>
+        <li><a href="#">Help</a></li>
+        <li><a href="#" id="logoutBtn">Logout</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <div class="container" style="padding: 2rem 1rem;">
+    <div class="card">
+      <div class="card-header">
+        <h2 class="card-title">🚚 Delivery in Progress</h2>
+        <p>Track and complete your delivery</p>
+      </div>
+
+      <div class="card-body">
+        <!-- Progress Steps -->
+        <div class="progress-tracker">
+          <div class="progress-step completed">
+            <div class="progress-step-circle">✓</div>
+            <div class="progress-step-label">Accepted</div>
+          </div>
+          <div class="progress-step" id="progressPickup">
+            <div class="progress-step-circle">📦</div>
+            <div class="progress-step-label">Pickup</div>
+          </div>
+          <div class="progress-step" id="progressDelivery">
+            <div class="progress-step-circle">🚚</div>
+            <div class="progress-step-label">Delivery</div>
+          </div>
+          <div class="progress-step" id="progressComplete">
+            <div class="progress-step-circle">✓</div>
+            <div class="progress-step-label">Complete</div>
+          </div>
+        </div>
+
+        <!-- Map -->
+        <div id="map"></div>
+
+        <!-- Location Details -->
+        <div class="contact-card">
+          <h3>📍 Locations</h3>
+          <p><strong>🍲 Pickup:</strong> <span id="pickupAddress">Loading...</span></p>
+          <p><strong>🏢 Delivery:</strong> <span id="deliveryAddress">Loading...</span></p>
+        </div>
+
+        <!-- Action Buttons (when NOT delivered) -->
+        <div id="actionButtons" style="margin-top: 2rem; display: flex; gap: 1rem; flex-wrap: wrap;">
+          <button id="pickupBtn" class="btn btn-primary btn-lg" onclick="confirmPickup()">
+            Confirm Pickup
+          </button>
+          <button id="deliverBtn" class="btn btn-success btn-lg" style="display: none;" onclick="confirmDelivery()">
+            Confirm Delivery
+          </button>
+        </div>
+
+        <!-- Delivery Complete Section -->
+        <div id="deliveryComplete" style="display: none;">
+          <div class="delivery-complete">
+            <h2>🎉 Thank You for Volunteering!</h2>
+            <p>The food has been successfully delivered. You've made a difference in someone's life!</p>
+            <div style="margin-top: 2rem; display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap;">
+              <a href="dashboard.html" class="btn btn-secondary btn-lg">Back to Dashboard</a>
+              <a href="#" id="logoutBtnComplete" class="btn btn-secondary btn-lg">Logout</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="../js/config.js"></script>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script type="module" src="../js/pages/deliveryLogic.js"></script>
+</body>
+</html>

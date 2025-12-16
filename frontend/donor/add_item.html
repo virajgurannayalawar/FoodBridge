@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Add Food Items - FoodBridge</title>
+  <link rel="stylesheet" href="../assets/css/main.css">
+  <style>
+    .items-list {
+      margin: 2rem 0;
+    }
+    
+    .item-card {
+      background: white;
+      padding: 1.5rem;
+      border-radius: var(--radius-lg);
+      margin-bottom: 1rem;
+      box-shadow: var(--shadow-md);
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 1rem;
+      align-items: center;
+      transition: transform var(--transition-fast);
+    }
+    
+    .item-card:hover {
+      transform: translateX(5px);
+    }
+    
+    .item-details h4 {
+      margin: 0 0 0.5rem 0;
+      color: var(--primary-blue);
+    }
+    
+    .item-details p {
+      margin: 0.25rem 0;
+      color: var(--gray-600);
+      font-size: 0.9rem;
+    }
+    
+    .item-image {
+      width: 80px;
+      height: 80px;
+      object-fit: cover;
+      border-radius: var(--radius-md);
+    }
+    
+    .empty-state {
+      text-align: center;
+      padding: 3rem;
+      color: var(--gray-600);
+    }
+    
+    .empty-state svg {
+      width: 100px;
+      height: 100px;
+      margin-bottom: 1rem;
+      opacity: 0.3;
+    }
+    
+    .location-status {
+      background: var(--gray-100);
+      padding: 1rem;
+      border-radius: var(--radius-md);
+      margin-top: 2rem;
+    }
+    
+    .location-status.active {
+      background: #d1fae5;
+      border: 1px solid var(--success);
+    }
+    
+    @media (max-width: 768px) {
+      .item-card {
+        grid-template-columns: 1fr;
+        text-align: center;
+      }
+      
+      .item-image {
+        margin: 0 auto;
+      }
+    }
+  </style>
+</head>
+<body>
+  <nav class="navbar">
+    <div class="container navbar-content">
+      <a href="../index.html" class="navbar-brand">🍽️ FoodBridge</a>
+      <ul class="navbar-links">
+        <li><a href="donate.html">Donate</a></li>
+        <li><a href="../help.html" target="_blank">Help</a></li>
+        <li><a href="#" id="logoutBtn">Logout</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <div class="container" style="padding: 2rem 1rem;">
+    <div class="card">
+      <div class="card-header">
+        <h2 class="card-title">📦 Add Food Items</h2>
+        <p>Add the food items you want to donate</p>
+      </div>
+
+      <div class="card-body">
+        <a href="upload.html" class="btn btn-primary btn-block">
+          ➕ Add New Item
+        </a>
+
+        <div class="items-list">
+          <h3 style="margin-bottom: 1rem;">Added Items</h3>
+          <div id="itemsContainer">
+            <div class="empty-state">
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
+              </svg>
+              <p>No items added yet. Click "Add New Item" to start.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="location-status" id="locationStatus">
+          <h4>📍 Pickup Location</h4>
+          <p id="locationText">Waiting for location permission...</p>
+          <button id="getLocationBtn" class="btn btn-primary mt-2" style="display:none;">
+            Get My Location
+          </button>
+        </div>
+
+        <button id="submitDonationBtn" class="btn btn-success btn-block btn-lg mt-3" style="display:none;">
+          🎁 Submit Donation
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script src="../js/config.js"></script>
+<script type="module">
+    import { getUser, logout } from '../js/utils.js';
+    let items = JSON.parse(localStorage.getItem('donationItems') || '[]');
+    let userLocation = JSON.parse(localStorage.getItem('userLocation') || 'null');
+    const user = JSON.parse(localStorage.getItem('user') || '{}');
+
+    if (!user.id) {
+      window.location.href = 'donor_login.html';
+    }
+
+    // Render items
+    function renderItems() {
+      const container = document.getElementById('itemsContainer');
+      const submitBtn = document.getElementById('submitDonationBtn');
+
+      if (items.length === 0) {
+        container.innerHTML = `
+          <div class="empty-state">
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
+            </svg>
+            <p>No items added yet. Click "Add New Item" to start.</p>
+          </div>
+        `;
+        submitBtn.style.display = 'none';
+      } else {
+        container.innerHTML = items.map((item, index) => `
+          <div class="item-card">
+            <div class="item-details">
+              <h4>${item.name}</h4>
+              <p>Quantity: ${item.quantity} ${item.unit}</p>
+              <p>Expires in: ${item.expiryHours} hours</p>
+              ${item.imageUrl ? `<img src="${item.imageUrl}" class="item-image" alt="${item.name}">` : ''}
+            </div>
+            <button onclick="removeItem(${index})" class="btn btn-secondary">Remove</button>
+          </div>
+        `).join('');
+        
+        if (userLocation) {
+          submitBtn.style.display = 'block';
+        }
+      }
+    }
+
+    // Remove item
+    window.removeItem = function(index) {
+      items.splice(index, 1);
+      localStorage.setItem('donationItems', JSON.stringify(items));
+      renderItems();
+    };
+
+    // Get location
+    async function getLocation() {
+      const btn = document.getElementById('getLocationBtn');
+      const statusDiv = document.getElementById('locationStatus');
+      const locationText = document.getElementById('locationText');
+
+      try {
+        btn.disabled = true;
+        btn.textContent = 'Getting location...';
+        
+        const position = await new Promise((resolve, reject) => {
+          navigator.geolocation.getCurrentPosition(resolve, reject);
+        });
+
+        userLocation = {
+          type: 'Point',
+          coordinates: [position.coords.longitude, position.coords.latitude]
+        };
+        localStorage.setItem('userLocation', JSON.stringify(userLocation));
+
+        statusDiv.classList.add('active');
+        locationText.textContent = `✅ Location captured: ${position.coords.latitude.toFixed(4)}, ${position.coords.longitude.toFixed(4)}`;
+        btn.style.display = 'none';
+
+        if (items.length > 0) {
+          document.getElementById('submitDonationBtn').style.display = 'block';
+        }
+      } catch (error) {
+        alert('Failed to get location. Please enable location permissions.');
+        btn.disabled = false;
+        btn.textContent = 'Try Again';
+      }
+    }
+
+    // Submit donation
+    async function submitDonation() {
+      const btn = document.getElementById('submitDonationBtn');
+      btn.disabled = true;
+      btn.textContent = 'Submitting...';
+
+      try {
+        const token = localStorage.getItem('token');
+        const response = await fetch(`${API_URL}/donor/donation`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${token}`
+          },
+          body: JSON.stringify({
+            items: items,
+            donorLocation: userLocation,
+            source: prompt('Where is this food from? (e.g., restaurant, wedding, home)') || 'individual'
+          })
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+          throw new Error(data.error || 'Submission failed');
+        }
+
+        // Clear local storage
+        localStorage.removeItem('donationItems');
+        localStorage.removeItem('userLocation');
+
+        // Save donation ID and redirect
+        localStorage.setItem('currentDonationId', data.donationId);
+        window.location.href = 'response.html';
+      } catch (error) {
+        alert(error.message);
+        btn.disabled = false;
+        btn.textContent = '🎁 Submit Donation';
+      }
+    }
+
+    // Initialize
+    renderItems();
+
+    if (userLocation) {
+      document.getElementById('locationStatus').classList.add('active');
+      document.getElementById('locationText').textContent = `✅ Location already captured`;
+    } else {
+      document.getElementById('getLocationBtn').style.display = 'inline-block';
+    }
+
+    document.getElementById('getLocationBtn').addEventListener('click', getLocation);
+    document.getElementById('submitDonationBtn').addEventListener('click', submitDonation);
+
+    // Logout
+    document.getElementById('logoutBtn').addEventListener('click', (e) => {
+      e.preventDefault();
+      if (confirm('Logout? You will lose unsaved items.')) {
+        localStorage.clear();
+        window.location.href = '../index.html';
+      }
+    });
+  </script>
+</body>
+</html>

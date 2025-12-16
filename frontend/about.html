@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>About Us - FoodBridge</title>
+  <link rel="stylesheet" href="assets/css/main.css">
+  <style>
+    .hero-section {
+      background: linear-gradient(135deg, #2563eb 0%, #1e40af 100%);
+      color: white;
+      padding: 4rem 2rem;
+      text-align: center;
+      margin-bottom: 3rem;
+    }
+
+    .hero-section h1 {
+      color: white;
+      font-size: 3rem;
+      margin-bottom: 1rem;
+    }
+
+    .hero-section p {
+      font-size: 1.25rem;
+      color: rgba(255, 255, 255, 0.9);
+      max-width: 600px;
+      margin: 0 auto;
+    }
+
+    .mission-section {
+      background: white;
+      padding: 3rem 2rem;
+      border-radius: var(--radius-xl);
+      box-shadow: var(--shadow-lg);
+      margin-bottom: 3rem;
+    }
+
+    .mission-section h2 {
+      color: var(--primary-blue);
+      text-align: center;
+      margin-bottom: 2rem;
+    }
+
+    .values-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 2rem;
+      margin-top: 3rem;
+    }
+
+    .value-card {
+      text-align: center;
+      padding: 2rem;
+      background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%);
+      border-radius: var(--radius-lg);
+      border: 2px solid var(--primary-blue);
+    }
+
+    .value-card-icon {
+      font-size: 3rem;
+      margin-bottom: 1rem;
+    }
+
+    .value-card h3 {
+      color: var(--primary-blue);
+      margin-bottom: 0.5rem;
+    }
+
+    .value-card p {
+      color: var(--gray-600);
+    }
+
+    .stats-section {
+      background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+      padding: 3rem 2rem;
+      border-radius: var(--radius-xl);
+      margin: 3rem 0;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 2rem;
+      text-align: center;
+    }
+
+    .stat-item {
+      color: white;
+    }
+
+    .stat-number {
+      font-size: 3rem;
+      font-weight: 700;
+      margin-bottom: 0.5rem;
+    }
+
+    .stat-label {
+      font-size: 1rem;
+      opacity: 0.9;
+    }
+
+    .team-section {
+      margin: 3rem 0;
+    }
+
+    .team-section h2 {
+      text-align: center;
+      color: var(--gray-900);
+      margin-bottom: 2rem;
+    }
+
+    .team-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 2rem;
+    }
+
+    .team-card {
+      text-align: center;
+      padding: 2rem;
+      background: white;
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-md);
+      transition: all var(--transition-base);
+    }
+
+    .team-card:hover {
+      transform: translateY(-5px);
+      box-shadow: var(--shadow-xl);
+    }
+
+    .team-avatar {
+      width: 120px;
+      height: 120px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #2563eb 0%, #10b981 100%);
+      margin: 0 auto 1rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 3rem;
+    }
+
+    .team-name {
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--gray-900);
+      margin-bottom: 0.25rem;
+    }
+
+    .team-role {
+      color: var(--primary-blue);
+      font-weight: 600;
+      margin-bottom: 1rem;
+    }
+
+    .team-bio {
+      color: var(--gray-600);
+      font-size: 0.9rem;
+    }
+
+    @media (max-width: 768px) {
+      .hero-section h1 {
+        font-size: 2rem;
+      }
+
+      .hero-section p {
+        font-size: 1rem;
+      }
+
+      .stat-number {
+        font-size: 2rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <nav class="navbar">
+    <div class="container navbar-content">
+      <a href="index.html" class="navbar-brand">🍽️ FoodBridge</a>
+      <ul class="navbar-links">
+        <li><a href="index.html">Home</a></li>
+        <li><a href="about.html" class="active">About</a></li>
+        <li><a href="contact.html">Contact</a></li>
+        <li><a href="help.html">Help</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <!-- Hero Section -->
+  <div class="hero-section">
+    <h1>About FoodBridge</h1>
+    <p>Connecting surplus food with those who need it most, reducing waste and fighting hunger one meal at a time.</p>
+  </div>
+
+  <div class="container">
+    <!-- Mission Section -->
+    <div class="mission-section">
+      <h2>🎯 Our Mission</h2>
+      <p style="text-align: center; color: var(--gray-700); font-size: 1.1rem; line-height: 1.8; max-width: 800px; margin: 0 auto;">
+        FoodBridge is dedicated to eliminating food waste while addressing hunger in our communities. 
+        We connect food donors—from restaurants and events to individual households—with NGOs serving 
+        those in need, facilitated by dedicated volunteers who ensure safe and timely food delivery.
+      </p>
+
+      <div class="values-grid">
+        <div class="value-card">
+          <div class="value-card-icon">🌍</div>
+          <h3>Sustainability</h3>
+          <p>Every meal saved is a step towards a more sustainable planet with reduced food waste.</p>
+        </div>
+
+        <div class="value-card">
+          <div class="value-card-icon">🤝</div>
+          <h3>Community</h3>
+          <p>Building bridges between donors, NGOs, and volunteers to create a caring community.</p>
+        </div>
+
+        <div class="value-card">
+          <div class="value-card-icon">💚</div>
+          <h3>Compassion</h3>
+          <p>Ensuring no one goes hungry while perfectly good food goes to waste.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Stats Section -->
+    <div class="stats-section">
+      <div class="stats-grid">
+        <div class="stat-item">
+          <div class="stat-number" id="mealsCount">0</div>
+          <div class="stat-label">Meals Saved</div>
+        </div>
+
+        <div class="stat-item">
+          <div class="stat-number" id="co2Count">0</div>
+          <div class="stat-label">kg CO₂ Reduced</div>
+        </div>
+
+        <div class="stat-item">
+          <div class="stat-number" id="donationsCount">0</div>
+          <div class="stat-label">Successful Donations</div>
+        </div>
+
+        <div class="stat-item">
+          <div class="stat-number">100%</div>
+          <div class="stat-label">Free Service</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- How It Works -->
+    <div class="card">
+      <div class="card-header text-center">
+        <h2 class="card-title">How FoodBridge Works</h2>
+      </div>
+      <div class="card-body">
+        <div class="values-grid">
+          <div style="text-align: center; padding: 1.5rem;">
+            <div style="font-size: 3rem; margin-bottom: 1rem;">🍲</div>
+            <h3 style="color: var(--primary-blue); margin-bottom: 0.5rem;">1. Donate</h3>
+            <p style="color: var(--gray-600);">
+              Donors list surplus food with quantity, type, and expiry details through our easy-to-use platform.
+            </p>
+          </div>
+
+          <div style="text-align: center; padding: 1.5rem;">
+            <div style="font-size: 3rem; margin-bottom: 1rem;">🏢</div>
+            <h3 style="color: var(--primary-blue); margin-bottom: 0.5rem;">2. Confirm</h3>
+            <p style="color: var(--gray-600);">
+              Nearby NGOs receive notifications and confirm acceptance of the donation.
+            </p>
+          </div>
+
+          <div style="text-align: center; padding: 1.5rem;">
+            <div style="font-size: 3rem; margin-bottom: 1rem;">🚚</div>
+            <h3 style="color: var(--primary-blue); margin-bottom: 0.5rem;">3. Deliver</h3>
+            <p style="color: var(--gray-600);">
+              Volunteers pick up the food from donors and deliver it to the NGO for distribution.
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Team Section -->
+    <div class="team-section">
+      <h2>Our Team</h2>
+      <div class="team-grid">
+        <div class="team-card">
+          <div class="team-avatar">👨‍💻</div>
+          <div class="team-name">Development Team</div>
+          <div class="team-role">Full-Stack Engineers</div>
+          <p class="team-bio">Passionate developers building technology to solve real-world hunger and waste problems.</p>
+        </div>
+
+        <div class="team-card">
+          <div class="team-avatar">🤝</div>
+          <div class="team-role">Community Partners</div>
+          <div class="team-role">NGO Collaborators</div>
+          <p class="team-bio">Dedicated organizations working on the ground to serve communities in need.</p>
+        </div>
+
+        <div class="team-card">
+          <div class="team-avatar">🚗</div>
+          <div class="team-name">Volunteers</div>
+          <div class="team-role">Delivery Heroes</div>
+          <p class="team-bio">Amazing volunteers who make deliveries possible, ensuring food reaches those who need it.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Call to Action -->
+    <div style="text-align: center; margin: 4rem 0; padding: 3rem 2rem; background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%); border-radius: var(--radius-xl);">
+      <h2 style="color: var(--primary-blue); margin-bottom: 1rem;">Join Our Mission</h2>
+      <p style="color: var(--gray-700); font-size: 1.1rem; margin-bottom: 2rem;">
+        Whether you're a donor, NGO, or volunteer, there's a place for you in the FoodBridge community.
+      </p>
+      <div style="display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap;">
+        <a href="donor/donor.html" class="btn btn-primary btn-lg">Donate Food</a>
+        <a href="ngo/ngo.html" class="btn btn-outline btn-lg">Partner as NGO</a>
+        <a href="volunteer/volunteer.html" class="btn btn-secondary btn-lg">Volunteer</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer style="background: var(--gray-900); color: white; padding: 2rem 0; margin-top: 4rem; text-align: center;">
+    <div class="container">
+      <p>&copy; 2025 FoodBridge. All rights reserved.</p>
+      <p style="margin-top: 0.5rem; color: var(--gray-400);">
+        Made with ❤️ to fight hunger and reduce food waste
+      </p>
+    </div>
+  </footer>
+
+  <script src="js/config.js"></script>
+  <script>
+    // Fetch and display real metrics
+    async function loadMetrics() {
+      try {
+        const response = await fetch(`${API_URL}/metrics`);
+        const data = await response.json();
+        
+        // Animate numbers
+        animateValue('mealsCount', 0, data.totalMealsSaved || 0, 2000);
+        animateValue('co2Count', 0, Math.round(data.co2SavedKg) || 0, 2000);
+        animateValue('donationsCount', 0, data.donationCount || 0, 2000);
+      } catch (error) {
+        console.error('Failed to load metrics:', error);
+      }
+    }
+
+    function animateValue(id, start, end, duration) {
+      const element = document.getElementById(id);
+      const range = end - start;
+      const increment = range / (duration / 16);
+      let current = start;
+
+      const timer = setInterval(() => {
+        current += increment;
+        if (current >= end) {
+          element.textContent = Math.round(end).toLocaleString();
+          clearInterval(timer);
+        } else {
+          element.textContent = Math.round(current).toLocaleString();
+        }
+      }, 16);
+    }
+
+    loadMetrics();
+  </script>
+</body>
+</html>

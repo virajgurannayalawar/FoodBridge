@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="refresh" content="0;url=delivery.html?requestId={REQUEST_ID}">
+    <script>
+        // JavaScript fallback/primary redirect logic
+        const urlParams = new URLSearchParams(window.location.search);
+        const requestId = urlParams.get('requestId') || '';
+        window.location.replace('delivery.html?requestId=' + requestId);
+    </script>
+    <title>Redirecting...</title>
+</head>
+<body>
+    <p>Redirecting to delivery status page...</p>
+</body>
+</html>

@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NGO Signup - FoodBridge</title>
+  <link rel="stylesheet" href="../assets/css/main.css">
+</head>
+<body>
+  <nav class="navbar">
+    <div class="container navbar-content">
+      <a href="../index.html" class="navbar-brand">🍽️ FoodBridge</a>
+      <ul class="navbar-links">
+        <li><a href="../index.html">Home</a></li>
+        <li><a href="../about.html">About</a></li>
+        <li><a href="../contact.html">Contact</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <div class="flex-center" style="min-height: calc(100vh - 70px); padding: 2rem 0;">
+    <div class="container-sm">
+      <div class="card">
+        <div class="card-header text-center">
+          <h2 class="card-title">🏢 NGO Signup</h2>
+          <p>Register your organization to receive food donations</p>
+        </div>
+        
+        <div class="card-body">
+          <div id="errorAlert" class="alert alert-error" style="display: none;"></div>
+          
+          <form id="signupForm">
+            <div class="form-group">
+              <label class="form-label" for="ngoName">NGO Name *</label>
+              <input type="text" id="ngoName" class="form-input" required>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="managerName">Manager Name *</label>
+              <input type="text" id="managerName" class="form-input" required>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="email">Manager Email *</label>
+              <input type="email" id="email" class="form-input" required>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="phone">Contact Number *</label>
+              <input type="tel" id="phone" class="form-input" pattern="[0-9]{10,}" required>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="address">NGO Address *</label>
+              <textarea id="address" class="form-textarea" required></textarea>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="password">Password (min 6 characters) *</label>
+              <input type="password" id="password" class="form-input" minlength="6" required>
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-block btn-lg" id="submitBtn">
+              Create Account
+            </button>
+          </form>
+
+          <p class="text-center mt-3">
+            Already registered? <a href="ngo_login.html">Login here</a>
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+   
+
+    <script type="module"> 
+
+        // 🚨 ADDED THIS IMPORT LINE 🚨
+        import { signup } from '../js/api/authApi.js';
+    document.getElementById('signupForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+
+      const submitBtn = document.getElementById('submitBtn');
+      const errorAlert = document.getElementById('errorAlert');
+      
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Creating Account...';
+      errorAlert.style.display = 'none';
+
+      try {
+        // Get location
+        const position = await new Promise((resolve, reject) => {
+          navigator.geolocation.getCurrentPosition(resolve, reject);
+        });
+
+        const userData = {
+          role: 'ngo',
+          name: document.getElementById('ngoName').value.trim(),
+          ngoManagerName: document.getElementById('managerName').value.trim(),
+          email: document.getElementById('email').value.trim(),
+          phone: document.getElementById('phone').value.trim(),
+          address: document.getElementById('address').value.trim(),
+          password: document.getElementById('password').value,
+          location: {
+            type: 'Point',
+            coordinates: [position.coords.longitude, position.coords.latitude]
+          }
+        };
+
+        const result = await signup(userData);
+
+        localStorage.setItem('token', result.token);
+        localStorage.setItem('user', JSON.stringify(result.user));
+        localStorage.setItem('ngoLocation', JSON.stringify(userData.location));
+
+        window.location.href = 'receive.html';
+
+      } catch (error) {
+        errorAlert.textContent = error.message || 'Signup failed. Please try again.';
+        errorAlert.style.display = 'block';
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'Create Account';
+      }
+    });
+  </script>
+</body>
+</html>

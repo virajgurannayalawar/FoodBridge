@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Receive Donations - FoodBridge</title>
+  <link rel="stylesheet" href="../assets/css/main.css">
+  <style>
+    .welcome-section {
+      background: linear-gradient(135deg, var(--primary-blue) 0%, var(--primary-blue-dark) 100%);
+      color: white;
+      padding: 3rem 2rem;
+      border-radius: var(--radius-xl);
+      text-align: center;
+      margin-bottom: 2rem;
+    }
+    
+    .welcome-section h1 {
+      color: white;
+      font-size: 2rem;
+      margin-bottom: 0.5rem;
+    }
+    
+    .welcome-section p {
+      color: rgba(255, 255, 255, 0.9);
+      font-size: 1.1rem;
+    }
+    
+    .receive-btn-container {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 40vh;
+    }
+    
+    .receive-btn-large {
+      padding: 2rem 4rem;
+      font-size: 1.5rem;
+      border-radius: var(--radius-xl);
+      box-shadow: var(--shadow-xl);
+      transition: all var(--transition-base);
+      background: var(--primary-blue);
+      color: white;
+      border: none;
+      cursor: pointer;
+      font-weight: 700;
+    }
+    
+    .receive-btn-large:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 20px 40px rgba(37, 99, 235, 0.3);
+      background: var(--primary-blue-dark);
+    }
+    
+    @media (max-width: 768px) {
+      .welcome-section {
+        padding: 2rem 1rem;
+      }
+      
+      .welcome-section h1 {
+        font-size: 1.5rem;
+      }
+      
+      .receive-btn-large {
+        padding: 1.5rem 2.5rem;
+        font-size: 1.2rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <nav class="navbar">
+    <div class="container navbar-content">
+      <a href="../index.html" class="navbar-brand">🍽️ FoodBridge</a>
+      <ul class="navbar-links">
+        <li><a href="receive.html">Receive</a></li>
+        <li><a href="../help.html" target="_blank">Help</a></li>
+        <li><a href="#" id="logoutBtn">Logout</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <div class="container" style="padding-top: 2rem;">
+    <div class="welcome-section">
+      <h1>Welcome, <span id="ngoName">NGO</span>! 👋</h1>
+      <p>View and confirm available food donations near you</p>
+    </div>
+
+    <div class="receive-btn-container">
+      <a href="list.html" class="receive-btn-large">
+        📋 View Available Donations
+      </a>
+    </div>
+  </div>
+
+   
+ <script type="module">
+    // 🚨 CRITICAL FIX: Import getUser and logout 🚨
+    import { getUser, logout } from '../js/utils.js';
+    const user = getUser();
+    if (!user.id || user.role !== 'ngo') {
+      window.location.href = 'ngo_login.html';
+    }
+    
+    document.getElementById('ngoName').textContent = user.name || 'NGO';
+
+    document.getElementById('logoutBtn').addEventListener('click', (e) => {
+      e.preventDefault();
+      if (confirm('Logout?')) {
+        logout();
+      }
+    });
+  </script>
+</body>
+</html>

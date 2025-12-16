@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Available Donations - FoodBridge</title>
+  <link rel="stylesheet" href="../assets/css/main.css">
+  <style>
+    .donation-card {
+      background: white;
+      border-radius: var(--radius-lg);
+      padding: 1.5rem;
+      box-shadow: var(--shadow-md);
+      margin-bottom: 1.5rem;
+      transition: all var(--transition-base);
+      cursor: pointer;
+      border-left: 4px solid var(--primary-blue);
+    }
+    
+    .donation-card:hover {
+      transform: translateY(-3px);
+      box-shadow: var(--shadow-xl);
+    }
+    
+    .donation-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1rem;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+    
+    .donation-distance {
+      background: var(--primary-blue);
+      color: white;
+      padding: 0.5rem 1rem;
+      border-radius: var(--radius-full);
+      font-weight: 600;
+      font-size: 0.9rem;
+    }
+    
+    .donation-items {
+      display: grid;
+      gap: 0.5rem;
+      margin: 1rem 0;
+    }
+    
+    .donation-item {
+      background: var(--gray-50);
+      padding: 0.75rem;
+      border-radius: var(--radius-md);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    
+    .donation-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-top: 1rem;
+      border-top: 2px solid var(--gray-100);
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+    
+    .donor-info {
+      color: var(--gray-600);
+      font-size: 0.9rem;
+    }
+    
+    .empty-state {
+      text-align: center;
+      padding: 4rem 2rem;
+      color: var(--gray-600);
+    }
+    
+    @media (max-width: 768px) {
+      .donation-card {
+        padding: 1rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <nav class="navbar">
+    <div class="container navbar-content">
+      <a href="../index.html" class="navbar-brand">🍽️ FoodBridge</a>
+      <ul class="navbar-links">
+        <li><a href="receive.html">Receive</a></li>
+        <li><a href="../help.html" target="_blank">Help</a></li>
+        <li><a href="#" id="logoutBtn">Logout</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <div class="container" style="padding: 2rem 1rem;">
+    <div class="card">
+      <div class="card-header">
+        <h2 class="card-title">📋 Available Donations Near You</h2>
+        <p>Click on a donation to confirm and receive it</p>
+      </div>
+
+      <div class="card-body">
+        <div id="loadingSpinner" class="spinner"></div>
+        
+        <div id="donationsContainer"></div>
+      </div>
+    </div>
+  </div>
+
+ <script src="../js/config.js"></script> 
+<script type="module" src="../js/pages/ngoList.js"></script>
+</body>
+</html>

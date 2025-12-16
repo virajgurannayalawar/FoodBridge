@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Donate Food - FoodBridge</title>
+  <link rel="stylesheet" href="../assets/css/main.css">
+  <style>
+    .welcome-card {
+      background: linear-gradient(135deg, var(--primary-blue) 0%, var(--primary-blue-dark) 100%);
+      color: white;
+      padding: 3rem 2rem;
+      border-radius: var(--radius-xl);
+      text-align: center;
+      margin-bottom: 2rem;
+      box-shadow: var(--shadow-xl);
+    }
+    
+    .welcome-card h1 {
+      color: white;
+      margin-bottom: 0.5rem;
+      font-size: 2rem;
+    }
+    
+    .welcome-card p {
+      color: rgba(255, 255, 255, 0.9);
+      font-size: 1.1rem;
+    }
+    
+    .donate-btn-container {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 40vh;
+    }
+    
+    .donate-btn-large {
+      padding: 2rem 4rem;
+      font-size: 1.5rem;
+      border-radius: var(--radius-xl);
+      box-shadow: var(--shadow-xl);
+      transition: all var(--transition-base);
+      background: var(--primary-blue);
+      color: white;
+      border: none;
+      cursor: pointer;
+      font-weight: 700;
+    }
+    
+    .donate-btn-large:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 20px 40px rgba(37, 99, 235, 0.3);
+      background: var(--primary-blue-dark);
+    }
+    
+    @media (max-width: 768px) {
+      .welcome-card {
+        padding: 2rem 1rem;
+      }
+      
+      .welcome-card h1 {
+        font-size: 1.5rem;
+      }
+      
+      .donate-btn-large {
+        padding: 1.5rem 2.5rem;
+        font-size: 1.2rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <nav class="navbar">
+    <div class="container navbar-content">
+      <a href="../index.html" class="navbar-brand">🍽️ FoodBridge</a>
+      <ul class="navbar-links">
+        <li><a href="donate.html">Donate</a></li>
+        <li><a href="../help.html" target="_blank">Help</a></li>
+        <li><a href="#" id="logoutBtn">Logout</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <div class="container" style="padding-top: 2rem;">
+    <div class="welcome-card">
+      <h1>Welcome, <span id="userName">Donor</span>! 👋</h1>
+      <p>Thank you for choosing to donate food and reduce waste</p>
+    </div>
+
+    <div class="donate-btn-container">
+      <a href="add_item.html" class="donate-btn-large">
+        🍲 Start Donation
+      </a>
+    </div>
+  </div>
+
+  <script>
+    // Load user data
+    const user = JSON.parse(localStorage.getItem('user') || '{}');
+    if (!user.id) {
+      window.location.href = 'donor_login.html';
+    }
+    document.getElementById('userName').textContent = user.name || 'Donor';
+
+    // Logout
+    document.getElementById('logoutBtn').addEventListener('click', (e) => {
+      e.preventDefault();
+      if (confirm('Are you sure you want to logout?')) {
+        localStorage.removeItem('token');
+        localStorage.removeItem('user');
+        window.location.href = '../index.html';
+      }
+    });
+  </script>
+</body>
+</html>

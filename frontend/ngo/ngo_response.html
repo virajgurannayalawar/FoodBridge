@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Waiting for Volunteer - FoodBridge</title>
+  <link rel="stylesheet" href="../assets/css/main.css">
+  <script src="https://cdn.socket.io/4.6.0/socket.io.min.js"></script>
+  <style>
+    .status-animation {
+      text-align: center;
+      padding: 3rem 2rem;
+      background: linear-gradient(135deg, var(--primary-blue) 0%, var(--primary-blue-dark) 100%);
+      color: white;
+      border-radius: var(--radius-xl);
+      margin-bottom: 2rem;
+    }
+    
+    .status-animation h1 {
+      color: white;
+      margin-bottom: 1rem;
+      font-size: 2rem;
+    }
+    
+    .status-animation p {
+      color: rgba(255, 255, 255, 0.9);
+      font-size: 1.1rem;
+    }
+    
+    .spinner-large {
+      border: 6px solid rgba(255, 255, 255, 0.3);
+      border-top: 6px solid white;
+      border-radius: 50%;
+      width: 60px;
+      height: 60px;
+      animation: spin 1s linear infinite;
+      margin: 2rem auto;
+    }
+    
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+    
+    .success-icon {
+      font-size: 4rem;
+      margin: 1rem 0;
+      animation: bounce 0.5s ease-in-out;
+    }
+    
+    @keyframes bounce {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-20px); }
+    }
+  </style>
+</head>
+<body>
+  <nav class="navbar">
+    <div class="container navbar-content">
+      <a href="../index.html" class="navbar-brand">🍽️ FoodBridge</a>
+      <ul class="navbar-links">
+        <li><a href="receive.html">Receive</a></li>
+        <li><a href="../help.html" target="_blank">Help</a></li>
+        <li><a href="#" id="logoutBtn">Logout</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <div class="container" style="padding: 2rem 1rem;">
+    <div class="status-animation" id="statusHeader">
+      <div id="loadingState">
+        <h1>✅ Thank You for Saving Food!</h1>
+        <p id="statusMessage">We are searching for volunteers to transport the food...</p>
+        <div class="spinner-large"></div>
+      </div>
+      
+      <div id="successState" style="display: none;">
+        <div class="success-icon">🚗</div>
+        <h1>Volunteer Found!</h1>
+        <p>A volunteer has accepted the request and will arrive soon</p>
+      </div>
+    </div>
+
+    <div class="text-center">
+      <a href="ngo_status.html" class="btn btn-primary btn-lg" id="statusBtn">
+        Check Detailed Status →
+      </a>
+    </div>
+  </div>
+
+  <script src="../js/config.js"></script>
+  <script type="module">
+    import { getUser, logout } from '../js/utils.js';
+    const donationId = localStorage.getItem('currentNGODonationId');
+    const user = getUser();
+    let socket;
+
+    if (!donationId || !user.id || user.role !== 'ngo') {
+      window.location.href = 'receive.html';
+    }
+
+    // Initialize WebSocket
+    function initSocket() {
+      socket = io(WS_URL);
+
+      socket.on('connect', () => {
+        console.log('✅ WebSocket connected');
+        socket.emit('join', user.id);
+      });
+
+      // Listen for volunteer assignment
+      socket.on('donation:volunteer_assigned', (data) => {
+        console.log('Volunteer assigned:', data);
+        
+        document.getElementById('loadingState').style.display = 'none';
+        document.getElementById('successState').style.display = 'block';
+        document.getElementById('statusHeader').style.background = 'linear-gradient(135deg, #10b981 0%, #059669 100%)';
+        
+        setTimeout(() => {
+          window.location.href = 'ngo_status.html';
+        }, 3000);
+      });
+
+      socket.on('disconnect', () => {
+        console.log('WebSocket disconnected');
+      });
+    }
+
+    initSocket();
+
+    // Logout
+    document.getElementById('logoutBtn').addEventListener('click', (e) => {
+      e.preventDefault();
+      if (confirm('Logout?')) {
+        if (socket) socket.disconnect();
+        localStorage.clear();
+        window.location.href = '../index.html';
+      }
+    });
+  </script>
+</body>
+</html>

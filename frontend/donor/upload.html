@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Upload Food Item - FoodBridge</title>
+  <link rel="stylesheet" href="../assets/css/main.css">
+  <script src="https://upload-widget.cloudinary.com/global/all.js" type="text/javascript"></script>
+  <style>
+    .upload-area {
+      border: 3px dashed var(--gray-300);
+      border-radius: var(--radius-lg);
+      padding: 3rem 2rem;
+      text-align: center;
+      background: var(--gray-50);
+      cursor: pointer;
+      transition: all var(--transition-base);
+      margin-bottom: 2rem;
+    }
+    
+    .upload-area:hover {
+      border-color: var(--primary-blue);
+      background: white;
+    }
+    
+    .upload-area.has-image {
+      border-color: var(--success);
+      background: #d1fae5;
+    }
+    
+    .preview-image {
+      max-width: 300px;
+      max-height: 300px;
+      border-radius: var(--radius-md);
+      margin: 1rem auto;
+      display: block;
+      box-shadow: var(--shadow-lg);
+    }
+    
+    @media (max-width: 768px) {
+      .upload-area {
+        padding: 2rem 1rem;
+      }
+      
+      .preview-image {
+        max-width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <nav class="navbar">
+    <div class="container navbar-content">
+      <a href="../index.html" class="navbar-brand">🍽️ FoodBridge</a>
+      <ul class="navbar-links">
+        <li><a href="donate.html">Donate</a></li>
+        <li><a href="../help.html" target="_blank">Help</a></li>
+        <li><a href="#" id="logoutBtn">Logout</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <div class="container-sm" style="padding: 2rem 1rem;">
+    <div class="card">
+      <div class="card-header">
+        <h2 class="card-title">📸 Upload Food Item</h2>
+        <p>Add details about the food you're donating</p>
+      </div>
+
+      <div class="card-body">
+        <!-- Cloudinary Upload Widget -->
+        <div class="upload-area" id="uploadArea">
+          <h3>📤 Upload Photo (Optional)</h3>
+          <p>Click or drag and drop to upload</p>
+          <img id="previewImage" class="preview-image" style="display:none;" alt="Preview">
+        </div>
+
+        <form id="itemForm">
+          <div class="form-group">
+            <label class="form-label" for="itemName">Food Item Name *</label>
+            <input type="text" id="itemName" class="form-input" required placeholder="e.g., Rice, Dal, Biryani">
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="quantity">Quantity *</label>
+            <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 1rem;">
+              <input type="number" id="quantity" class="form-input" required min="0.1" step="0.1" placeholder="e.g., 5">
+              <select id="unit" class="form-select" required>
+                <option value="kg">Kilograms (kg)</option>
+                <option value="g">Grams (g)</option>
+                <option value="l">Liters (l)</option>
+                <option value="pcs">Pieces (pcs)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="expiryHours">Expiry Time (hours) *</label>
+            <input type="number" id="expiryHours" class="form-input" required min="1" placeholder="e.g., 24">
+            <small style="color: var(--gray-600);">How many hours until this food expires?</small>
+          </div>
+
+          <button type="submit" class="btn btn-primary btn-block btn-lg">
+            ✅ Add Item
+          </button>
+          <a href="add_item.html" class="btn btn-secondary btn-block mt-2">
+            ← Back to Items List
+          </a>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let uploadedImageUrl = '';
+    const cloudName = 'dqm6qq81y'; // You'll update this with your Cloudinary cloud name
+    const uploadPreset = 'foodbridge_unsigned2'; // You'll update this
+
+    // Initialize Cloudinary widget
+    const uploadWidget = cloudinary.createUploadWidget({
+      cloudName: cloudName,
+      uploadPreset: uploadPreset,
+      sources: ['local', 'camera'],
+      multiple: false,
+      maxFileSize: 5000000, // 5MB
+      clientAllowedFormats: ['jpg', 'png', 'jpeg'],
+      showPoweredBy: false
+    }, (error, result) => {
+      if (!error && result && result.event === "success") {
+        uploadedImageUrl = result.info.secure_url;
+        document.getElementById('previewImage').src = uploadedImageUrl;
+        document.getElementById('previewImage').style.display = 'block';
+        document.getElementById('uploadArea').classList.add('has-image');
+      }
+    });
+
+    document.getElementById('uploadArea').addEventListener('click', () => {
+      uploadWidget.open();
+    });
+
+    // Form submission
+    document.getElementById('itemForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+
+      const item = {
+        name: document.getElementById('itemName').value.trim(),
+        quantity: parseFloat(document.getElementById('quantity').value),
+        unit: document.getElementById('unit').value,
+        expiryHours: parseInt(document.getElementById('expiryHours').value),
+        imageUrl: uploadedImageUrl || ''
+      };
+
+      // Get existing items
+      const items = JSON.parse(localStorage.getItem('donationItems') || '[]');
+      items.push(item);
+      localStorage.setItem('donationItems', JSON.stringify(items));
+
+      // Redirect back
+      window.location.href = 'add_item.html';
+    });
+
+    // Logout
+    document.getElementById('logoutBtn').addEventListener('click', (e) => {
+      e.preventDefault();
+      if (confirm('Logout?')) {
+        localStorage.clear();
+        window.location.href = '../index.html';
+      }
+    });
+  </script>
+</body>
+</html>
